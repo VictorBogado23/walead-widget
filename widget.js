@@ -494,7 +494,7 @@
             '<div class="wl-check">' + checkIcon + "</div>" +
             "<h4>¡Listo!</h4>" +
             "<p>" + escapeHtml(cfg.thanks) + "</p>" +
-            '<a class="wl-submit wl-wa-link" target="_blank" rel="noopener">' + waIcon + "<span>Abrir WhatsApp</span></a>" +
+            '<a class="wl-submit wl-wa-link" href="https://wa.me/' + encodeURIComponent(cfg.phone) + '" target="_blank" rel="noopener">' + waIcon + "<span>Abrir WhatsApp</span></a>" +
           "</div>" +
         "</div>" +
         '<div class="wl-pop" hidden>' +
