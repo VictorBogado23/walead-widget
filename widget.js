@@ -242,7 +242,13 @@
   // ------- Colores derivados del color de marca -------
   var BRAND = normHex(cfg.color) ? "#" + normHex(cfg.color) : "#25D366";
   var BRAND_DARK = shade(BRAND, -0.18);
-  var ON_BRAND = pickTextColor(BRAND, BRAND_DARK); // texto legible sobre todo el degradé
+  // Se prioriza el texto blanco. Donde hay texto (encabezado, botón, casilla) el fondo se oscurece
+  // lo justo para que el blanco llegue a 4,5:1; la burbuja conserva el color de marca exacto.
+  // Si habría que oscurecerlo demasiado (colores muy claros), se usa texto oscuro como antes.
+  var SURFACE = surfaceForWhite(BRAND);
+  var ON_BRAND = SURFACE ? "#ffffff" : pickTextColor(BRAND, BRAND_DARK);
+  if (!SURFACE) SURFACE = BRAND;
+  var SURFACE_DARK = shade(SURFACE, -0.18);
   var INK = shade(BRAND, -0.45); // versión oscura para texto/links sobre blanco
   var INK_LIGHT = shade(BRAND, 0.55); // versión clara para texto/links sobre fondo oscuro
   var RING = hexA(BRAND, 0.22);
@@ -252,7 +258,7 @@
   // ------- Estilos (dentro de Shadow DOM: no chocan con el sitio) -------
   var css = [
     ":host{all:initial}",
-    ".wl{--wl-brand:" + BRAND + ";--wl-brand-d:" + BRAND_DARK + ";--wl-on:" + ON_BRAND + ";--wl-ink:" + INK + ";--wl-ring:" + RING + ";",
+    ".wl{--wl-brand:" + BRAND + ";--wl-brand-d:" + BRAND_DARK + ";--wl-surf:" + SURFACE + ";--wl-surf-d:" + SURFACE_DARK + ";--wl-on:" + ON_BRAND + ";--wl-ink:" + INK + ";--wl-ring:" + RING + ";",
     "--wl-bg:#fff;--wl-text:#111b21;--wl-soft:#3b4a54;--wl-muted:#5f6f7a;--wl-line:#e9edef;--wl-field:#84929b;--wl-hover:#f0f2f5;--wl-chat:" + TINT + ";--wl-bubble:#fff;--wl-input:#f7f8fa;--wl-err:#d93036;--wl-edge:rgba(0,0,0,0);",
     "font-family:__WL_FONT__;font-size:14px;line-height:1.4;color:var(--wl-text);-webkit-font-smoothing:antialiased;}",
     ".wl.wl-dark{color-scheme:dark;--wl-ink:" + INK_LIGHT + ";--wl-bg:#111a2b;--wl-text:#eaf0fb;--wl-soft:#c3cede;--wl-muted:#9aa8bf;--wl-line:#26344d;--wl-field:#71819c;--wl-hover:#1b2740;--wl-chat:" + TINT_DARK + ";--wl-bubble:#1b2740;--wl-input:#0d1524;--wl-err:#ff8589;--wl-edge:rgba(255,255,255,.1)}",
@@ -286,11 +292,11 @@
     ".wl-right .wl-panel{right:20px;transform-origin:bottom right}.wl-left .wl-panel{left:20px;transform-origin:bottom left}",
     ".wl-open .wl-panel{opacity:1;visibility:visible;transform:none;transition-delay:0s}",
 
-    ".wl-head{display:flex;align-items:center;gap:12px;padding:14px 8px 14px 18px;background:linear-gradient(135deg,var(--wl-brand),var(--wl-brand-d));color:var(--wl-on);flex:0 0 auto}",
+    ".wl-head{display:flex;align-items:center;gap:12px;padding:14px 8px 14px 18px;background:linear-gradient(135deg,var(--wl-surf),var(--wl-surf-d));color:var(--wl-on);flex:0 0 auto}",
     ".wl-avatar{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}",
     ".wl-avatar.wl-logo{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}",
     ".wl-avatar img{width:100%;height:100%;border-radius:50%;object-fit:contain;padding:4px}",
-    ".wl-avatar .wl-dot{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--wl-brand-d)}",
+    ".wl-avatar .wl-dot{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--wl-surf-d)}",
     ".wl-avatar .wl-dot svg{width:11px;height:11px}",
     ".wl-avatar svg{width:26px;height:26px}",
     ".wl-who{flex:1;min-width:0}",
@@ -356,12 +362,12 @@
     ".wl-field>.wl-consent{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:4px 0;font-size:13px;font-weight:400;color:var(--wl-soft);margin:0;cursor:pointer;line-height:1.4}",
     ".wl-consent input{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0;flex:0 0 auto;cursor:pointer;border:1px solid var(--wl-field);border-radius:6px;background:var(--wl-input);display:grid;place-items:center;transition:background .15s,border-color .15s}",
     ".wl-consent input::after{content:'';width:5px;height:10px;border:solid var(--wl-on);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .15s cubic-bezier(.16,1,.3,1)}",
-    ".wl-consent input:checked{background:var(--wl-brand);border-color:var(--wl-brand)}",
+    ".wl-consent input:checked{background:var(--wl-surf);border-color:var(--wl-surf)}",
     ".wl-consent input:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}",
     ".wl-invalid .wl-consent input{border-color:var(--wl-err)}",
     ".wl-consent input:focus-visible{outline:3px solid var(--wl-ring);outline-offset:2px}",
 
-    ".wl-submit{width:100%;height:52px;border:0;border-radius:999px;background:var(--wl-brand);color:var(--wl-on);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 18px -4px var(--wl-ring),0 2px 6px var(--wl-ring);transition:filter .15s,transform .15s,box-shadow .15s;text-decoration:none}",
+    ".wl-submit{width:100%;height:52px;border:0;border-radius:999px;background:var(--wl-surf);color:var(--wl-on);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 18px -4px var(--wl-ring),0 2px 6px var(--wl-ring);transition:filter .15s,transform .15s,box-shadow .15s;text-decoration:none}",
     ".wl-submit:hover{filter:brightness(1.06);transform:translateY(-1px)}",
     ".wl-submit:active{transform:scale(.985)}",
     ".wl-submit:focus-visible{outline:3px solid var(--wl-ring);outline-offset:2px}",
@@ -974,6 +980,15 @@
   function contrast(a, b) {
     var x = luminance(a), y = luminance(b);
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  // Fondo para texto blanco: el color de marca oscurecido lo justo para llegar a 4,5:1 (WCAG AA).
+  // Devuelve "" si habría que oscurecerlo más de un 40 % (colores muy claros, como amarillos).
+  function surfaceForWhite(hex) {
+    for (var i = 0; i <= 20; i++) {
+      var c = shade(hex, -i / 50);
+      if (contrast("#ffffff", c) >= 4.5) return c;
+    }
+    return "";
   }
   // Elige negro o blanco: el que mejor se lee en el peor punto de los fondos dados.
   function pickTextColor() {

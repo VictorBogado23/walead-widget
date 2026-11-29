@@ -67,7 +67,7 @@ Solo **`data-phone` es obligatorio**. El resto son opcionales.
 | `data-name` | `Pizzería Don José` | Nombre del negocio. Es el título por defecto y se inserta con `{negocio}` en cualquier texto. |
 | `data-country` | `AR` | País preseleccionado en el teléfono (código ISO). Si lo omites, se detecta por el idioma del navegador. |
 | `data-countries` | `AR,UY,PY` | Países que aparecen destacados arriba de la lista (el resto sigue disponible). |
-| `data-color` | `#25D366` | Color de marca (burbuja, botón, encabezado). El texto se ajusta a negro/blanco solo. |
+| `data-color` | `#25D366` | Color de marca (burbuja, botón, encabezado). El texto va en blanco: si el color es claro, el encabezado y el botón se oscurecen lo justo para que se lea, y la burbuja conserva el color exacto. Con colores muy claros el texto pasa a oscuro. |
 | `data-theme` | `auto` / `light` / `dark` | Tema del panel. Por defecto `auto`: mira el fondo del sitio. La fuente del widget también se toma del sitio. |
 | `data-position` | `right` / `left` | Esquina donde aparece la burbuja. Por defecto `right`. |
 | `data-title` | `¿Hablamos?` | Título del encabezado del panel. |
