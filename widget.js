@@ -786,15 +786,10 @@
     });
     consentChk.addEventListener("change", function () { validateConsent(); });
 
-    // ------- Prellenado (si el visitante ya dejó sus datos antes) -------
-    var saved = null;
-    try { saved = JSON.parse(store("localStorage", "walead_lead") || "null"); } catch (e) {}
-    if (saved && findCountry(saved.pais)) current = findCountry(saved.pais);
+    // Sin prellenado: el visitante siempre escribe sus datos. Se borran los
+    // datos que guardaban versiones anteriores en este navegador.
+    try { localStorage.removeItem("walead_lead"); } catch (e) {}
     setCountry(current);
-    if (saved) {
-      if (saved.email) emailInput.value = saved.email;
-      if (saved.nacional) phoneInput.value = saved.nacional;
-    }
 
     // ------- Envío -------
     form.addEventListener("submit", function (ev) {
@@ -820,12 +815,6 @@
 
       pushLead(data);
       store("sessionStorage", "walead_sent", "1");
-      store("localStorage", "walead_lead", JSON.stringify({
-        id: data.lead_id,
-        email: data.email,
-        nacional: phoneInput.value.trim(),
-        pais: current.iso,
-      }));
 
       var msg = renderTemplate(cfg.template, {
         negocio: NAME,
@@ -855,16 +844,16 @@
   // Publica el evento 'walead_submit' en el dataLayer. Desde GTM se manda a
   // GA4 / Google Ads / Meta / Sheet. Email y teléfono van solo en user_data.
   function pushLead(data) {
-    // Candado anti-duplicado: si este navegador ya envió este lead_id, no se
-    // cuenta otra conversión (el visitante igual va a WhatsApp).
-    var previo = null;
-    try { previo = JSON.parse(store("localStorage", "walead_lead") || "null"); } catch (e) {}
+    // Cada vez que el visitante completa el formulario se publica walead_submit.
+    // Solo se frena el doble envío accidental del mismo lead dentro de 1 minuto
+    // en la misma página (ahí se publica walead_repeat).
     window.__waLeadSent = window.__waLeadSent || {};
-    if (window.__waLeadSent[data.lead_id] || (previo && previo.id === data.lead_id)) {
+    var antes = window.__waLeadSent[data.lead_id];
+    if (antes && Date.now() - antes < 60000) {
       track({ event: "walead_repeat", walead_lead_id: data.lead_id });
       return;
     }
-    window.__waLeadSent[data.lead_id] = true;
+    window.__waLeadSent[data.lead_id] = Date.now();
 
     track({
       event: "walead_submit",       // <- activador en GTM

@@ -127,7 +127,7 @@ Pide solo dos datos, los que sirven para conversiones avanzadas:
   siempre en formato internacional **E.164** (`+5491122334455`), aunque la persona lo escriba
   con 0, con 15, con espacios o pegue el número con `+código` (en ese caso el país se cambia solo).
 
-Si la persona vuelve al sitio, el formulario aparece precargado con sus datos.
+El formulario siempre aparece vacío: la persona escribe sus datos cada vez.
 
 ### Los dos mensajes: saludo y mensaje de WhatsApp
 
@@ -197,10 +197,11 @@ como mucho en una hora. Para fijar una versión exacta, usa `@v1.2.3`.
 ## Leads duplicados
 
 Cada lead tiene un `lead_id` que sale del número del negocio, el email y el teléfono: la misma
-persona tiene siempre el mismo ID, en cualquier navegador o dispositivo. Hay dos barreras:
+persona tiene siempre el mismo ID, en cualquier navegador o dispositivo.
 
-1. **Widget**: si ese navegador ya envió el lead, no vuelve a publicar `walead_submit`.
-   La persona igual pasa a WhatsApp y se publica `walead_repeat`.
+1. **Widget**: no recuerda nada entre visitas. Cada vez que la persona completa el formulario
+   se publica `walead_submit`. Solo un doble envío del mismo lead en menos de 1 minuto, en la
+   misma página, publica `walead_repeat`.
 2. **Google Ads / Meta**: usando `walead_lead_id` como ID de transacción o `event_id`, descartan
    la conversión repetida aunque venga de otro dispositivo. Si guardas en una hoja desde GTM,
    usa el mismo ID para no repetir filas.
@@ -256,7 +257,7 @@ Cada paso publica un evento en el `dataLayer`; crea en GTM un activador por cada
 | `walead_open` | Se abre el panel | Una vez por apertura, con `walead_origen` |
 | `walead_start` | La persona empieza a completar el formulario | Una vez por carga de página |
 | `walead_submit` | Lead nuevo enviado | Es la conversión |
-| `walead_repeat` | Alguien que ya era lead vuelve a enviar | No es conversión |
+| `walead_repeat` | Doble envío del mismo lead en menos de 1 minuto | No es conversión |
 
 ---
 
