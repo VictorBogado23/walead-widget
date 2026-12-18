@@ -190,7 +190,7 @@ opciones ni datos del `dataLayer`; solo se agregan, para que nada de lo armado e
 Al publicar se fuerza la actualización de jsDelivr
 (`https://purge.jsdelivr.net/gh/VictorBogado23/walead-widget@main/widget.min.js`), así que
 la versión nueva sale al momento. Con el código de GTM de arriba, cada navegador la toma
-como mucho en una hora. Para fijar una versión exacta, usa `@v1.2.3`.
+como mucho en una hora. Para fijar una versión exacta, usa `@v1.2.5`.
 
 ---
 
